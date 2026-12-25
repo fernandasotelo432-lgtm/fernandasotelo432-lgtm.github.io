@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buon Natale - Tu Regalo Navideno</title>
+  <meta name="description" content="Un regalo navideno interactivo lleno de sorpresas.">
+  <style>
+    :root { --red:#b80c18; --deep:#07101c; --gold:#d4af37; --cream:#fffaf0; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; overflow-x:hidden; font-family:Georgia, serif; color:white;
+      background:radial-gradient(circle at 50% 20%,#213d5c 0%,#102033 55%,#07101c 100%);
+      display:flex; align-items:center; justify-content:center; }
+    body:before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.8;
+      background-image:radial-gradient(circle,#fff 1.2px,transparent 1.4px);
+      background-size:78px 78px; background-position:0 0;
+      animation:snow 14s linear infinite; }
+    @keyframes snow { to { background-position:0 78px; } }
+    #confetti { position:fixed; inset:0; pointer-events:none; z-index:20; }
+    main { position:relative; z-index:2; width:min(94vw,760px); min-height:90vh;
+      display:grid; place-items:center; text-align:center; padding:24px 12px 40px; }
+    h1 { margin:0 0 8px; color:#f0d58a; font-size:clamp(42px,9vw,74px); font-style:italic; font-weight:400; }
+    .subtitle { margin:0 0 38px; color:#dce9fa; font-family:Arial,sans-serif; letter-spacing:.12em; text-transform:uppercase; font-size:12px; }
+    .view { display:none; width:100%; animation:appear .55s ease both; }
+    .view.active { display:block; }
+    @keyframes appear { from { opacity:0; transform:translateY(16px) scale(.97); } to { opacity:1; transform:none; } }
+    .mailbox-wrap { width:260px; height:410px; margin:auto; cursor:pointer; filter:drop-shadow(0 26px 28px #0008); }
+    .box { position:absolute; }
+    .mailbox { position:relative; width:260px; height:410px; margin:auto; }
+    .head { position:absolute; top:20px; left:55px; width:150px; height:220px; border-radius:78px 78px 12px 12px;
+      background:linear-gradient(145deg,#d3202c,#900912); border:3px solid #df5a61; z-index:3;
+      box-shadow:inset 8px 8px 18px #ffffff33,inset -12px -12px 20px #54030a66; }
+    .slot { position:absolute; top:44px; left:50%; width:92px; height:12px; transform:translateX(-50%);
+      background:#160808; border-radius:8px; border:2px solid #e5baba; z-index:5; }
+    .door { position:absolute; inset:68px 17px 18px; border-radius:8px; border:3px dashed #fff8;
+      background:linear-gradient(150deg,#cc1a27,#820813); display:grid; place-items:center;
+      transform-origin:bottom; transition:.9s cubic-bezier(.3,1.2,.5,1); z-index:6; }
+    .mailbox.open .door { transform:perspective(600px) rotateX(-125deg); }
+    .door span { font-family:Arial,sans-serif; font-weight:bold; letter-spacing:.12em; line-height:1.6; }
+    .santa { font-size:52px; margin:-6px 0; filter:drop-shadow(0 3px 2px #0005); }
+    .inside-gifts { position:absolute; left:35px; right:35px; bottom:25px; display:flex; justify-content:center;
+      gap:12px; opacity:0; transform:translateY(35px); transition:.6s .2s; z-index:4; }
+    .mailbox.open .inside-gifts { opacity:1; transform:none; }
+    .mini-gift { width:55px; height:48px; background:repeating-linear-gradient(45deg,#fff 0 10px,#c1121f 10px 20px);
+      border:2px solid #fff2; border-radius:5px; font-size:38px; display:grid; place-items:center; }
+    .post { position:absolute; top:238px; left:113px; width:34px; height:132px;
+      background:repeating-linear-gradient(-45deg,#bd101b 0 16px,#fff 16px 32px);
+      box-shadow:inset 6px 0 9px #fff7,inset -8px 0 10px #0004; }
+    .base { position:absolute; bottom:10px; left:63px; width:134px; height:55px; border-radius:50%;
+      background:linear-gradient(#d42431,#7d0810); box-shadow:0 18px 20px #0007,inset 0 7px 12px #fff4; }
+    .hint { display:inline-block; margin-top:18px; padding:10px 18px; border:1px solid #fff5;
+      background:#ffffff20; backdrop-filter:blur(8px); border-radius:999px; font-family:Arial,sans-serif; font-size:14px;
+      box-shadow:0 8px 24px #0003; }
+    .choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; max-width:620px; margin:auto; }
+    .card-choice { cursor:pointer; padding:28px 16px; min-height:260px; border-radius:22px;
+      background:#ffffff12; border:1px solid #fff3; transition:.25s; font-family:Arial,sans-serif; }
+    .card-choice:hover { transform:translateY(-7px); background:#ffffff20; border-color:#d4af37aa; }
+    .choice-icon { height:130px; display:grid; place-items:center; font-size:85px; }
+    .card-choice h2 { color:#efcf77; margin:8px 0; }
+    .card-choice p { color:#dce8f7; font-size:14px; min-height:34px; }
+    .open-button { border:0; border-radius:999px; background:#a70d18; color:white; padding:10px 16px; cursor:pointer; font-weight:bold; }
+    .bunny-stage { position:relative; width:300px; height:380px; margin:auto; cursor:pointer; }
+    .burst { position:absolute; width:260px; height:260px; left:20px; bottom:120px; border-radius:50%;
+      background:radial-gradient(circle,#ffe88eee,transparent 70%); opacity:0; transform:scale(.2); transition:.7s; }
+    .bunny-stage.open .burst { opacity:1; transform:scale(1.4); }
+    .bunny { position:absolute; z-index:3; left:85px; bottom:95px; font-size:150px; opacity:0;
+      transform:translateY(90px) scale(.6); transition:.8s cubic-bezier(.3,1.5,.5,1); filter:drop-shadow(0 12px 10px #0007); }
+    .bunny-stage.open .bunny { opacity:1; transform:translateY(-30px) scale(1); }
+    .bunny-tag { position:absolute; z-index:5; left:50%; bottom:255px; transform:translateX(-50%) rotate(-3deg);
+      white-space:nowrap; background:#fffaf0; color:#9b111e; border:2px solid var(--gold); border-radius:999px;
+      padding:8px 15px; font-size:21px; opacity:0; transition:.4s .35s; }
+    .bunny-stage.open .bunny-tag { opacity:1; }
+    .gift-box { position:absolute; z-index:4; bottom:20px; left:35px; width:230px; height:150px;
+      border-radius:8px 8px 16px 16px; background:repeating-linear-gradient(45deg,#c1121f 0 24px,#fff 24px 44px);
+      box-shadow:inset 0 -15px 22px #0003,0 22px 25px #0007; }
+    .gift-box:before { content:""; position:absolute; width:38px; height:150px; left:96px; top:0;
+      background:#fff; border-left:2px solid var(--gold); border-right:2px solid var(--gold); }
+    .lid { position:absolute; z-index:6; left:25px; bottom:158px; width:250px; height:52px;
+      background:linear-gradient(#d62828,#9b0b12); border-radius:10px; transition:.85s; }
+    .lid:before { content:""; position:absolute; width:40px; height:52px; left:105px; background:#fff;
+      border-left:2px solid var(--gold); border-right:2px solid var(--gold); }
+    .lid:after { content:"🎀"; position:absolute; left:75px; top:-55px; font-size:64px; }
+    .bunny-stage.open .lid { transform:translate(100px,-180px) rotate(32deg); opacity:0; }
+    .letter-wrap { position:relative; max-width:580px; min-height:480px; margin:auto; perspective:1400px; }
+    .letter { min-height:480px; max-height:70vh; overflow:auto; background:#fffdf5; color:#402c27;
+      border:2px solid var(--gold); border-radius:12px; padding:28px 34px; box-shadow:0 25px 40px #0008;
+      font-size:18px; line-height:1.8; position:relative; }
+    .letter h2 { color:#9b111e; font-size:38px; margin:12px 0 18px; font-style:italic; }
+    .letter-sign { text-align:right; color:#9b111e; font-size:32px; font-style:italic; }
+    .door-left,.door-right { position:absolute; z-index:5; top:0; width:50%; height:100%; cursor:pointer;
+      background:linear-gradient(145deg,#cb3038,#8d141b); border:1px solid #5a090d;
+      display:grid; place-items:center; font-size:70px; transition:1s cubic-bezier(.3,1,.5,1); }
+    .door-left { left:0; border-radius:12px 0 0 12px; transform-origin:left; }
+    .door-right { right:0; border-radius:0 12px 12px 0; transform-origin:right; }
+    .letter-wrap.open .door-left { transform:rotateY(-145deg); pointer-events:none; }
+    .letter-wrap.open .door-right { transform:rotateY(145deg); pointer-events:none; }
+    .edit-button { position:absolute; z-index:8; right:12px; top:12px; border:1px solid #cfaa5a;
+      background:#fff3d1; color:#86121a; border-radius:999px; padding:8px 12px; cursor:pointer; }
+    .modal { position:fixed; z-index:30; inset:0; background:#040914cc; display:none; place-items:center; padding:18px; }
+    .modal.open { display:grid; }
+    .modal-box { width:min(520px,96vw); background:#fffdf7; color:#302321; border:2px solid var(--gold);
+      border-radius:18px; padding:22px; text-align:left; box-shadow:0 25px 50px #0008; }
+    .modal-box h3 { color:#9b111e; margin:0 0 16px; }
+    .modal-box label { display:block; margin:10px 0 5px; font:bold 12px Arial,sans-serif; color:#66554f; }
+    .modal-box input,.modal-box textarea { width:100%; border:1px solid #bbb0a7; border-radius:9px; padding:10px;
+      font:15px Georgia,serif; }
+    .modal-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:14px; }
+    .modal-actions button { border:0; border-radius:9px; padding:9px 14px; cursor:pointer; }
+    .nav { position:fixed; z-index:10; left:50%; bottom:12px; transform:translateX(-50%);
+      display:none; gap:5px; max-width:96vw; padding:6px; border:1px solid #d4af3766; border-radius:999px;
+      background:#09182ad9; backdrop-filter:blur(10px); box-shadow:0 10px 25px #0007; }
+    .nav.show { display:flex; }
+    .nav button { border:0; border-radius:999px; background:transparent; color:#fff1ca; padding:9px 12px;
+      cursor:pointer; white-space:nowrap; font-size:12px; }
+    .nav button.active { background:#b80c18; }
+    @media(max-width:560px) {
+      .choices { grid-template-columns:1fr; max-width:330px; }
+      .card-choice { min-height:220px; }
+      .choice-icon { height:90px; }
+      .letter { padding:24px 20px; }
+      .nav button { padding:9px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <main>
+    <header>
+      <h1>Buon Natale</h1>
+      <p class="subtitle" id="subtitle">Tienes dos sorpresas en tu buzon</p>
+    </header>
+
+    <section id="mailboxView" class="view active">
+      <div class="mailbox-wrap" id="mailboxButton" role="button" tabindex="0" aria-label="Abrir el buzon">
+        <div class="mailbox" id="mailbox">
+          <div class="head">
+            <div class="slot"></div>
+            <div class="inside-gifts"><div class="mini-gift">🐰</div><div class="mini-gift">💌</div></div>
+            <div class="door"><span>POSTA</span><div class="santa">🎅</div><span>BABBO<br>NATALE</span></div>
+          </div>
+          <div class="post"></div><div class="base"></div>
+        </div>
+      </div>
+      <div><span class="hint" id="mailboxHint">Haz clic en el buzon para abrirlo</span></div>
+    </section>
+
+    <section id="insideView" class="view">
+      <div class="choices">
+        <article class="card-choice" id="chooseBunny" tabindex="0">
+          <div class="choice-icon">🎁</div><h2>Caja Navidena</h2>
+          <p>Una cajita roja y blanca con un amigo especial.</p><button class="open-button">Abrir caja</button>
+        </article>
+        <article class="card-choice" id="chooseLetter" tabindex="0">
+          <div class="choice-icon">💌</div><h2>Carta Navidena</h2>
+          <p>Una tarjeta con un mensaje escrito para ti.</p><button class="open-button">Abrir carta</button>
+        </article>
+      </div>
+    </section>
+
+    <section id="bunnyView" class="view">
+      <div class="bunny-stage" id="bunnyStage" role="button" tabindex="0" aria-label="Abrir caja">
+        <div class="burst"></div><div class="bunny-tag">¡Un abrazo para ti! 💕</div>
+        <div class="bunny">🐰</div><div class="lid"></div><div class="gift-box"></div>
+      </div>
+      <div><span class="hint" id="bunnyHint">Haz clic en la caja para abrirla</span></div>
+    </section>
+
+    <section id="letterView" class="view">
+      <div class="letter-wrap" id="letterWrap">
+        <article class="letter">
+          <button class="edit-button" id="editButton">Editar mensaje</button>
+          <div style="font-size:44px">❄</div>
+          <h2 id="recipient">Para: Alguien muy especial</h2>
+          <div id="letterBody">En esta Navidad queria regalarte un pequeno rincon magico hecho especialmente para ti: un buzon lleno de carino, una cajita con un abrazo y estas palabras guardadas con todo mi corazon.
+
+Deseo que esta epoca ilumine tus dias, llene tu hogar de paz y te regale momentos inolvidables.
+
+¡Feliz Navidad y que se cumplan todos tus sueños!</div>
+          <div class="letter-sign" id="signature">Con mucho cariño 🎄</div>
+        </article>
+        <div class="door-left">🎄</div><div class="door-right">🎁</div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="nav" id="nav">
+    <button id="navInside" class="active">📬 Buzon</button>
+    <button id="navBunny">🎁 Caja</button>
+    <button id="navLetter">💌 Carta</button>
+    <button id="navClose">↺ Cerrar</button>
+  </nav>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3>Personaliza tu carta 💌</h3>
+      <label for="recipientInput">Para</label><input id="recipientInput">
+      <label for="bodyInput">Mensaje</label><textarea id="bodyInput" rows="7"></textarea>
+      <label for="signatureInput">Firma</label><input id="signatureInput">
+      <div class="modal-actions"><button id="cancelEdit" type="button">Cancelar</button>
+        <button id="saveEdit" type="button" style="background:#a70d18;color:white">Guardar carta</button></div>
+    </div>
+  </div>
+
+  <script>
+    const views = {
+      mailbox: document.getElementById('mailboxView'),
+      inside: document.getElementById('insideView'),
+      bunny: document.getElementById('bunnyView'),
+      letter: document.getElementById('letterView')
+    };
+    const nav = document.getElementById('nav');
+    const navButtons = [document.getElementById('navInside'),document.getElementById('navBunny'),document.getElementById('navLetter')];
+    const subtitle = document.getElementById('subtitle');
+    let mailboxOpen=false, bunnyOpen=false, letterOpen=false;
+
+    function showView(name) {
+      Object.entries(views).forEach(([key, el]) => el.classList.toggle('active', key===name));
+      nav.classList.toggle('show', name!=='mailbox');
+      navButtons.forEach(b=>b.classList.remove('active'));
+      if(name==='inside') { navButtons[0].classList.add('active'); subtitle.textContent='Elige cual regalo quieres abrir'; }
+      if(name==='bunny') { navButtons[1].classList.add('active'); subtitle.textContent='Caja de regalo con tu conejito'; }
+      if(name==='letter') { navButtons[2].classList.add('active'); subtitle.textContent='Tarjeta navidena para ti'; }
+      if(name==='mailbox') subtitle.textContent='Tienes dos sorpresas en tu buzon';
+    }
+    function openMailbox() {
+      if(!mailboxOpen) { mailboxOpen=true; document.getElementById('mailbox').classList.add('open');
+        document.getElementById('mailboxHint').textContent='Hay dos regalos adentro. Toca otra vez'; }
+      else showView('inside');
+    }
+    const mailboxButton=document.getElementById('mailboxButton');
+    mailboxButton.addEventListener('click',openMailbox);
+    mailboxButton.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')openMailbox();});
+    document.getElementById('chooseBunny').addEventListener('click',()=>showView('bunny'));
+    document.getElementById('chooseLetter').addEventListener('click',()=>showView('letter'));
+    document.getElementById('navInside').addEventListener('click',()=>showView('inside'));
+    document.getElementById('navBunny').addEventListener('click',()=>showView('bunny'));
+    document.getElementById('navLetter').addEventListener('click',()=>showView('letter'));
+    document.getElementById('navClose').addEventListener('click',()=>{mailboxOpen=false;
+      document.getElementById('mailbox').classList.remove('open'); showView('mailbox');});
+
+    function toggleBunny() {
+      bunnyOpen=!bunnyOpen;
+      document.getElementById('bunnyStage').classList.toggle('open',bunnyOpen);
+      document.getElementById('bunnyHint').textContent=bunnyOpen?'Tu conejito te manda un abrazo gigante':'Haz clic en la caja para abrirla';
+      if(bunnyOpen) confettiBurst();
+    }
+    document.getElementById('bunnyStage').addEventListener('click',toggleBunny);
+
+    const letterWrap=document.getElementById('letterWrap');
+    function openLetter(){ if(letterOpen)return; letterOpen=true; letterWrap.classList.add('open'); confettiBurst(); }
+    document.querySelectorAll('.door-left,.door-right').forEach(d=>d.addEventListener('click',openLetter));
+
+    const modal=document.getElementById('modal');
+    const recipient=document.getElementById('recipient'), body=document.getElementById('letterBody'), signature=document.getElementById('signature');
+    const recipientInput=document.getElementById('recipientInput'), bodyInput=document.getElementById('bodyInput'), signatureInput=document.getElementById('signatureInput');
+    function loadLetter(){ try{const d=JSON.parse(localStorage.getItem('navidad-carta')); if(d){recipient.textContent=d.recipient;body.textContent=d.body;signature.textContent=d.signature;}}catch(e){} }
+    document.getElementById('editButton').addEventListener('click',()=>{recipientInput.value=recipient.textContent;
+      bodyInput.value=body.textContent; signatureInput.value=signature.textContent; modal.classList.add('open');});
+    document.getElementById('cancelEdit').addEventListener('click',()=>modal.classList.remove('open'));
+    document.getElementById('saveEdit').addEventListener('click',()=>{recipient.textContent=recipientInput.value.trim()||recipient.textContent;
+      body.textContent=bodyInput.value.trim()||body.textContent; signature.textContent=signatureInput.value.trim()||signature.textContent;
+      localStorage.setItem('navidad-carta',JSON.stringify({recipient:recipient.text,body:body.textContent,signature:signature.textContent}));
+      modal.classList.remove('open');});
+    modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open');});
+    loadLetter();
+
+    const canvas=document.getElementById('confetti'), ctx=canvas.getContext('2d');
+    let pieces=[], running=false;
+    function resize(){canvas.width=innerWidth;canvas.height=innerHeight;}
+    addEventListener('resize',resize); resize();
+    function confettiBurst(){
+      const colors=['#d4af37','#fff','#ef233c','#ffd700'];
+      for(let i=0;i<100;i++){const a=Math.random()*Math.PI*2,s=3+Math.random()*8;
+        pieces.push({x:innerWidth/2,y:innerHeight/2,vx:Math.cos(a)*s,vy:Math.sin(a)*s-4,size:4+Math.random()*7,
+        color:colors[i%colors.length],rot:Math.random()*360,vr:Math.random()*12-6,life:1});}
+      if(!running){running=true;animate();}
+    }
+    function animate(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      pieces.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.18;p.rot+=p.vr;p.life-=.008;
+        ctx.save();ctx.globalAlpha=Math.max(0,p.life);ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);
+        ctx.fillStyle=p.color;ctx.fillRect(-p.size/2,-p.size/3,p.size,p.size*.6);ctx.restore();});
+      pieces=pieces.filter(p=>p.life>0);
+      if(pieces.length)requestAnimationFrame(animate);else{running=false;ctx.clearRect(0,0,canvas.width,canvas.height);}
+    }
+  </script>
+</body>
+</html>
